@@ -91,16 +91,16 @@ plan_result plan(Cost cost, std::vector<double> nominal, int dims, plan_options 
     unsigned block = 128, grid = (o.samples + block - 1) / block;
 
     for (unsigned it = 0;; ++it) {
-        detail::upload(nominal_d.get(), nominal.data(), nominal.size());
+        detail::copy(nominal_d.get(), nominal.data(), nominal.size());
         detail::rollout<<<grid, block>>>(cost, nominal_d.get(), waypoints, dims, o.samples, noise, o.seed,
                                          std::uint64_t(it) * o.samples, coeffs_d.get(), paths_d.get(), costs_d.get());
         detail::check(cudaGetLastError());
-        detail::download(costs.data(), costs_d.get(), costs.size());
+        detail::copy(costs.data(), costs_d.get(), costs.size());
 
         if (costs[0] < best.cost) best = {nominal, costs[0]};
         if (it == o.iterations) break;
 
-        detail::download(coeffs.data(), coeffs_d.get(), coeffs.size());
+        detail::copy(coeffs.data(), coeffs_d.get(), coeffs.size());
         auto [lo, hi] = std::minmax_element(costs.begin(), costs.end());
         double range = *hi - *lo, low = *lo, total = 0;
         std::fill(mean.begin(), mean.end(), 0.0);

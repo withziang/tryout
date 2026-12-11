@@ -29,13 +29,8 @@ device_ptr<T> allocate(std::size_t n) {
 }
 
 template <class T>
-void upload(T* dst, const T* src, std::size_t n) {
-    check(cudaMemcpy(dst, src, n * sizeof(T), cudaMemcpyHostToDevice));
-}
-
-template <class T>
-void download(T* dst, const T* src, std::size_t n) {
-    check(cudaMemcpy(dst, src, n * sizeof(T), cudaMemcpyDeviceToHost));
+void copy(T* dst, const T* src, std::size_t n) {
+    check(cudaMemcpy(dst, src, n * sizeof(T), cudaMemcpyDefault));
 }
 
 }
