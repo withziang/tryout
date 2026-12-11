@@ -1,6 +1,8 @@
 # mc
 
-Header-only Monte Carlo estimation on the GPU.
+Header-only Monte Carlo on the GPU: estimation and trajectory planning.
+
+## Estimate
 
 ```cpp
 #include <mc/mc.cuh>
@@ -16,6 +18,18 @@ auto r = mc::estimate(quarter_circle{}, 1ull << 30);
 ```
 
 `r.mean` is the estimate, `r.error` its standard error. Results are deterministic for a given sample count and seed.
+
+## Plan
+
+```cpp
+struct cost {
+    __device__ double operator()(mc::path p) const;
+};
+
+auto r = mc::plan(cost{}, straight_line, dims);
+```
+
+`mc::plan` bends the path with thousands of smooth random perturbations per iteration, scores them in parallel and moves toward the cheap ones. Endpoints stay fixed. See `examples/arm.cu` for a two-joint arm avoiding obstacles.
 
 ## Build
 
